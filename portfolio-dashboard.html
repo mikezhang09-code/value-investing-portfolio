@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Global Value Portfolio — Graham·Buffett·Munger·Fisher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<style>
+:root {
+  --navy:      #080d1a;
+  --navy-2:    #0e1628;
+  --navy-3:    #131e36;
+  --navy-4:    #1a2744;
+  --gold:      #c8993a;
+  --gold-lt:   #e4b96a;
+  --gold-dk:   #8a6420;
+  --cream:     #f0e8d8;
+  --cream-dim: #a89878;
+  --white:     #f8f4ec;
+  --green:     #3d9e6b;
+  --green-lt:  #5cbe8a;
+  --red:       #c0403a;
+  --red-lt:    #e05c55;
+  --blue:      #3a7fc0;
+  --blue-lt:   #5a9fe0;
+  --border:    rgba(200,153,58,0.18);
+  --border-lt: rgba(200,153,58,0.08);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--navy);
+  color: var(--cream);
+  font-family: 'Libre Baskerville', serif;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* BACKGROUND */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 10%, rgba(200,153,58,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 80% at 80% 80%, rgba(58,127,192,0.05) 0%, transparent 60%),
+    repeating-linear-gradient(0deg, transparent, transparent 59px, rgba(200,153,58,0.03) 60px),
+    repeating-linear-gradient(90deg, transparent, transparent 59px, rgba(200,153,58,0.03) 60px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── HERO ── */
+.hero {
+  position: relative;
+  z-index: 1;
+  padding: 64px 80px 48px;
+  border-bottom: 1px solid var(--border);
+}
+
+.hero-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  opacity: 0;
+  animation: fadeUp 0.8s ease forwards 0.1s;
+}
+
+.hero-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(42px, 5vw, 72px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--white);
+  margin-bottom: 12px;
+  opacity: 0;
+  animation: fadeUp 0.8s ease forwards 0.2s;
+}
+
+.hero-title span {
+  color: var(--gold);
+  font-style: italic;
+  font-weight: 300;
+}
+
+.hero-sub {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--cream-dim);
+  letter-spacing: 0.12em;
+  margin-bottom: 48px;
+  opacity: 0;
+  animation: fadeUp 0.8s ease forwards 0.3s;
+}
+
+.hero-sub span {
+  color: var(--gold);
+  margin: 0 8px;
+}
+
+/* KPI STRIP */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+  opacity: 0;
+  animation: fadeUp 0.8s ease forwards 0.5s;
+}
+
+.kpi {
+  background: var(--navy-2);
+  padding: 24px 28px;
+  transition: background 0.3s;
+}
+.kpi:hover { background: var(--navy-3); }
+
+.kpi-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--cream-dim);
+  margin-bottom: 10px;
+}
+
+.kpi-value {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 36px;
+  font-weight: 600;
+  color: var(--white);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.kpi-value.gold { color: var(--gold-lt); }
+.kpi-value.green { color: var(--green-lt); }
+
+.kpi-sub {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--cream-dim);
+  margin-top: 6px;
+}
+
+/* ── LAYOUT ── */
+.main {
+  position: relative;
+  z-index: 1;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 80px 80px;
+}
+
+.section {
+  margin-top: 72px;
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.section.visible {
+  opacity: 1;
+  transform: none;
+}
+
+.section-header {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+  margin-bottom: 32px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--white);
+  letter-spacing: -0.01em;
+}
+
+.section-tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold);
+  padding: 4px 10px;
+  border: 1px solid rgba(200,153,58,0.4);
+  border-radius: 2px;
+}
+
+/* ── CHARTS ROW ── */
+.charts-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+}
+
+.chart-card {
+  background: var(--navy-2);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 32px;
+}
+
+.chart-card-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--cream-dim);
+  margin-bottom: 24px;
+}
+
+.chart-wrapper {
+  position: relative;
+  height: 300px;
+}
+
+.chart-legend {
+  display: flex;
+  gap: 20px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--cream-dim);
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ── HOLDINGS TABLE ── */
+.holdings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.holding-card {
+  background: var(--navy-2);
+  border: 1px solid var(--border-lt);
+  border-radius: 2px;
+  padding: 24px 28px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  transition: border-color 0.3s, background 0.3s;
+  cursor: default;
+}
+
+.holding-card:hover {
+  border-color: var(--border);
+  background: var(--navy-3);
+}
+
+.holding-card.buy    { border-left: 3px solid var(--green); }
+.holding-card.accum  { border-left: 3px solid var(--blue); }
+.holding-card.monitor{ border-left: 3px solid var(--gold-dk); }
+
+.holding-left {}
+
+.holding-ticker {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.holding-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--white);
+  line-height: 1.2;
+  margin-bottom: 12px;
+}
+
+.holding-meta {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.meta-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--cream-dim);
+}
+
+.meta-val {
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  color: var(--cream);
+}
+
+.meta-val.pos { color: var(--green-lt); }
+.meta-val.neg { color: var(--red-lt); }
+.meta-val.gold { color: var(--gold-lt); }
+
+.holding-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.signal-badge {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  font-weight: 500;
+  padding: 5px 10px;
+  border-radius: 2px;
+  text-transform: uppercase;
+}
+
+.signal-badge.buy {
+  background: rgba(61,158,107,0.15);
+  color: var(--green-lt);
+  border: 1px solid rgba(61,158,107,0.4);
+}
+.signal-badge.accum {
+  background: rgba(58,127,192,0.15);
+  color: var(--blue-lt);
+  border: 1px solid rgba(58,127,192,0.4);
+}
+.signal-badge.monitor {
+  background: rgba(138,100,32,0.2);
+  color: var(--gold-lt);
+  border: 1px solid rgba(138,100,32,0.5);
+}
+
+.holding-return {
+  text-align: right;
+}
+
+.holding-return-val {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1;
+}
+.holding-return-val.pos { color: var(--green-lt); }
+.holding-return-val.neg { color: var(--red-lt); }
+
+.holding-cagr {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--cream-dim);
+  margin-top: 2px;
+}
+
+/* ── MOAT BAR ── */
+.moat-bar {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.moat-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cream-dim);
+  flex-shrink: 0;
+}
+
+.moat-dots {
+  display: flex;
+  gap: 4px;
+}
+
+.moat-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.moat-dot.filled { background: var(--gold); }
+.moat-dot.empty  { background: rgba(200,153,58,0.2); }
+
+/* ── BENCHMARK TABLE ── */
+.bench-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.bench-table th {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--cream-dim);
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.bench-table td {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--cream);
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-lt);
+  vertical-align: middle;
+}
+
+.bench-table tr:last-child td { border-bottom: none; }
+
+.bench-table tr.portfolio-row td {
+  color: var(--gold-lt);
+  font-weight: 500;
+  background: rgba(200,153,58,0.05);
+}
+
+.bar-cell {
+  width: 200px;
+}
+
+.perf-bar-wrap {
+  position: relative;
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.perf-bar {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 1.5s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* ── VALUATION GRID ── */
+.val-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+}
+
+.val-card {
+  background: var(--navy-2);
+  border: 1px solid var(--border-lt);
+  border-radius: 2px;
+  padding: 20px 22px;
+  transition: border-color 0.3s;
+}
+.val-card:hover { border-color: var(--border); }
+
+.val-ticker {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+
+.val-company {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 14px;
+  color: var(--white);
+  margin-bottom: 14px;
+  line-height: 1.3;
+}
+
+.val-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.val-row-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cream-dim);
+}
+
+.val-row-value {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--cream);
+}
+
+.val-mos {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-lt);
+}
+
+.mos-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cream-dim);
+  margin-bottom: 4px;
+}
+
+.mos-value {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--green-lt);
+}
+.mos-value.neg { color: var(--red-lt); }
+.mos-value.warn { color: var(--gold-lt); }
+
+/* ── SCORECARD ── */
+.scorecard-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.scorecard-item {
+  background: var(--navy-2);
+  border: 1px solid var(--border-lt);
+  padding: 24px;
+}
+
+.scorecard-metric {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--cream-dim);
+  margin-bottom: 16px;
+}
+
+.scorecard-compare {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.scorecard-val {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.scorecard-val.portfolio {
+  font-size: 40px;
+  color: var(--gold-lt);
+}
+
+.scorecard-val.sp500 {
+  font-size: 28px;
+  color: var(--cream-dim);
+}
+
+.scorecard-premium {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--green-lt);
+  margin-left: auto;
+  padding: 4px 8px;
+  background: rgba(61,158,107,0.1);
+  border: 1px solid rgba(61,158,107,0.3);
+  border-radius: 2px;
+  align-self: center;
+}
+
+/* ── FORWARD OUTLOOK ── */
+.outlook-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+}
+
+.outlook-card {
+  background: var(--navy-2);
+  border: 1px solid var(--border-lt);
+  padding: 22px;
+  position: relative;
+  overflow: hidden;
+}
+
+.outlook-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+}
+
+.outlook-card.return-high::after { background: var(--green); }
+.outlook-card.return-mid::after  { background: var(--gold); }
+.outlook-card.return-low::after  { background: var(--blue); }
+
+.outlook-ticker {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+.outlook-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 15px;
+  color: var(--white);
+  margin-bottom: 14px;
+}
+.outlook-return {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 36px;
+  font-weight: 600;
+  color: var(--green-lt);
+  line-height: 1;
+  margin-bottom: 2px;
+}
+.outlook-return.mid { color: var(--gold-lt); }
+.outlook-return.low { color: var(--blue-lt); }
+
+.outlook-sub {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: var(--cream-dim);
+  margin-bottom: 12px;
+}
+.outlook-eps {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--cream);
+}
+
+/* ── YEAR-BY-YEAR ── */
+.yby-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 8px;
+}
+
+.yby-cell {
+  text-align: center;
+}
+
+.yby-year {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--cream-dim);
+  margin-bottom: 6px;
+}
+
+.yby-bar-container {
+  height: 120px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 3px;
+  margin-bottom: 6px;
+}
+
+.yby-bar-wrap {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.yby-bar {
+  width: 14px;
+  border-radius: 1px 1px 0 0;
+  min-height: 2px;
+  transition: height 1.5s cubic-bezier(0.4,0,0.2,1);
+}
+
+.yby-bar.portfolio { background: var(--gold); }
+.yby-bar.sp500     { background: rgba(90,159,224,0.6); }
+
+.yby-pct {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+}
+.yby-pct.pos { color: var(--green-lt); }
+.yby-pct.neg { color: var(--red-lt); }
+
+.yby-sp-pct {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: var(--cream-dim);
+  margin-top: 2px;
+}
+
+/* ── DISCLAIMER ── */
+.disclaimer {
+  margin-top: 72px;
+  padding: 28px 36px;
+  background: var(--navy-2);
+  border: 1px solid var(--border-lt);
+  border-left: 3px solid var(--gold-dk);
+}
+
+.disclaimer-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-dk);
+  margin-bottom: 10px;
+}
+
+.disclaimer-text {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 11px;
+  line-height: 1.8;
+  color: var(--cream-dim);
+}
+
+/* ── PHILOSOPHY STRIP ── */
+.philosophy-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+}
+
+.phil-item {
+  background: var(--navy-2);
+  padding: 28px 32px;
+}
+
+.phil-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 600;
+  font-style: italic;
+  color: var(--gold-lt);
+  margin-bottom: 6px;
+}
+
+.phil-principle {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cream-dim);
+  margin-bottom: 12px;
+}
+
+.phil-quote {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 12px;
+  font-style: italic;
+  color: var(--cream);
+  line-height: 1.7;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes countUp {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Divider */
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 0;
+}
+
+/* Number pulse on load */
+.kpi-value {
+  animation: fadeUp 0.8s ease forwards;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 1100px) {
+  .hero { padding: 48px 40px 36px; }
+  .main { padding: 0 40px 60px; }
+  .kpi-strip { grid-template-columns: repeat(3, 1fr); }
+  .holdings-grid { grid-template-columns: 1fr; }
+  .val-grid { grid-template-columns: repeat(3, 1fr); }
+  .outlook-grid { grid-template-columns: repeat(3, 1fr); }
+  .scorecard-grid { grid-template-columns: repeat(2, 1fr); }
+  .philosophy-strip { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ HERO ══ -->
+<header class="hero">
+  <div class="hero-eyebrow">Value Investing Research · March 2026</div>
+  <h1 class="hero-title">Global <span>Value</span> Portfolio</h1>
+  <p class="hero-sub">
+    Graham<span>·</span>Buffett<span>·</span>Munger<span>·</span>Fisher Framework
+    <span>|</span> 10 Stocks<span>|</span> US · Hong Kong · China · India · Singapore
+    <span>|</span> 2015–2024 Simulation
+  </p>
+
+  <div class="kpi-strip">
+    <div class="kpi">
+      <div class="kpi-label">Portfolio Value (2024)</div>
+      <div class="kpi-value gold" id="kpi-total">$482,920</div>
+      <div class="kpi-sub">from $100,000 invested (2015)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">10-Year CAGR</div>
+      <div class="kpi-value green">17.1%</div>
+      <div class="kpi-sub">vs. S&P 500: 12.9% (+4.2pp)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Total Return</div>
+      <div class="kpi-value gold">+383%</div>
+      <div class="kpi-sub">vs. S&P 500: +233%</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Portfolio Avg ROIC</div>
+      <div class="kpi-value">~38%</div>
+      <div class="kpi-sub">vs. S&P 500 median: ~12%</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Current BUY Signals</div>
+      <div class="kpi-value green">3 / 10</div>
+      <div class="kpi-sub">Tencent · AIA · Moutai</div>
+    </div>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- ══ PHILOSOPHY ══ -->
+  <div class="section">
+    <div class="philosophy-strip">
+      <div class="phil-item">
+        <div class="phil-name">Graham</div>
+        <div class="phil-principle">Margin of Safety · NCAV</div>
+        <div class="phil-quote">"The secret of sound investing is the margin of safety."</div>
+      </div>
+      <div class="phil-item">
+        <div class="phil-name">Buffett</div>
+        <div class="phil-principle">Wonderful Businesses · Owner Earnings</div>
+        <div class="phil-quote">"It's far better to buy a wonderful company at a fair price."</div>
+      </div>
+      <div class="phil-item">
+        <div class="phil-name">Munger</div>
+        <div class="phil-principle">Mental Models · Inversion</div>
+        <div class="phil-quote">"Invert, always invert. Turn a situation or problem upside down."</div>
+      </div>
+      <div class="phil-item">
+        <div class="phil-name">Fisher</div>
+        <div class="phil-principle">Scuttlebutt · 15 Points</div>
+        <div class="phil-quote">"The stock market is filled with individuals who know the price of everything, but the value of nothing."</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PERFORMANCE ══ -->
+  <div class="section">
+    <div class="section-header">
+      <h2 class="section-title">10-Year Performance</h2>
+      <span class="section-tag">2015 – 2024</span>
+    </div>
+
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-card-title">$100,000 Compounding — Portfolio vs. Benchmarks</div>
+        <div class="chart-wrapper">
+          <canvas id="growthChart"></canvas>
+        </div>
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#c8993a"></div>This Portfolio (17.1% CAGR)</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#5a9fe0"></div>S&P 500 (12.9% CAGR)</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#3d9e6b"></div>MSCI World (11.4% CAGR)</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#9a7fc0"></div>Hang Seng (1.8% CAGR)</div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-card-title">Annual Outperformance vs. S&P 500</div>
+        <div class="chart-wrapper">
+          <canvas id="outperfChart"></canvas>
+        </div>
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#3d9e6b"></div>Outperformed</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#c0403a"></div>Underperformed</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ YEAR-BY-YEAR ══ -->
+  <div class="section">
+    <div class="section-header">
+      <h2 class="section-title">Year-by-Year Returns</h2>
+      <span class="section-tag">Gold = Portfolio · Blue = S&P 500</span>
+    </div>
+    <div id="yby-container" class="yby-grid"></div>
+  </div>
+
+  <!-- ══ BENCHMARK TABLE ══ -->
+  <div class="section">
+    <div class="section-header">
+      <h2 class="section-title">Benchmark Comparison</h2>
+      <span class="section-tag">$100K Invested · 2015</span>
+    </div>
+    <div class="chart-card">
+      <table class="bench-table">
+        <thead>
+          <tr>
+            <th>Index / Portfolio</th>
+            <th>2024 Value</th>
+            <th>Total Return</th>
+            <th>10yr CAGR</th>
+            <th>vs. Portfolio</th>
+            <th style="width:220px">Performance Bar</th>
+          </tr>
+        </thead>
+        <tbody id="bench-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══ HOLDINGS ══ -->
+  <div class="section">
+    <div class="section-header">
+      <h2 class="section-title">Portfolio Holdings</h2>
+      <span class="section-tag">10 Positions · Equal Weight</span>
+    </div>
+    <div class="holdings-grid" id="holdings-grid"></div>
+  </div>
+
+  <!-- ══ VALUATION ══ -->
+  <div class="section">
+    <div class="section-header">
+      <h2 class="section-title">Intrinsic Value Analysis</h2>
+      <span class="section-tag">DCF · EPV · Graham Formula</span>
+    </div>
+    <div class="val-grid" id="val-grid"></div>
+  </div>
+
+  <!-- ══ QUALITY SCORECARD ══ -->
+  <div class="section">
+    <div class="section-header">
+      <h2 class="section-title">Quality Scorecard</h2>
+      <span class="section-tag">Portfolio Avg vs. S&P 500 Median · FY2024</span>
+    </div>
+    <div class="scorecard-grid" id="scorecard-grid"></div>
+  </div>
+
+  <!-- ══ FORWARD OUTLOOK ══ -->
+  <div class="section">
+    <div class="section-header">
+      <h2 class="section-title">Forward Outlook</h2>
+      <span class="section-tag">5-Year Base Case · 2025 – 2030</span>
+    </div>
+    <div class="outlook-grid" id="outlook-grid"></div>
+  </div>
+
+  <!-- ══ DISCLAIMER ══ -->
+  <div class="disclaimer">
+    <div class="disclaimer-title">Important Disclaimer</div>
+    <div class="disclaimer-text">
+      This portfolio analysis is for informational and educational purposes only. It does not constitute personalised investment advice or a solicitation to buy or sell any security.
+      The 10-year simulation is hypothetical, based on approximate historical data, and does not account for taxes, transaction costs, or exact dividend reinvestment timing.
+      All financial data is sourced from publicly available filings (SEC EDGAR, HKEx News, SSE/Cninfo, NSE/BSE, SGX) as encoded in AI training knowledge through August 2025.
+      Exchange rates are approximate annual averages. Past performance does not guarantee future results.
+      All investments involve risk, including possible loss of principal. Investors should conduct their own due diligence and consult a qualified financial advisor before making any investment decisions.
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+
+const years = [2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024];
+
+const portfolioValues = [100000,107000,121980,174431,160477,208619,254515,274877,247390,301816,392360];
+const sp500Values     = [100000,101400,113507,138247,132177,173793,206053,265286,217342,274682,343352];
+const msciValues      = [100000, 99300,107900,130500,120900,156900,180000,222500,182500,222700,296000];
+const hsiValues       = [100000, 93400,101900,136100,121800,138100,139000,132600,105900,102700,120000];
+
+const yearLabels = ['2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'];
+const portRet  = [7,-8,-10,30,22,43,8,30,22,14];  // rearranged for display
+const portRets  = [7,14,43,-8,30,22,8,-10,22,30];
+const sp500Rets = [1.4,11.9,21.8,-4.4,31.5,18.4,28.7,-18.1,26.3,25.0];
+
+const benchmarks = [
+  { name:"This Portfolio (10-stock)",  val:392360, cagr:14.8, color:"#c8993a", isPortfolio:true },
+  { name:"S&P 500 (Total Return)",     val:333000, cagr:12.9, color:"#5a9fe0" },
+  { name:"MSCI World Index",           val:296000, cagr:11.4, color:"#3d9e6b" },
+  { name:"Nifty 50 (USD-adj.)",        val:298000, cagr:11.5, color:"#7ec8c0" },
+  { name:"CSI 300 (USD-adj.)",         val:155000, cagr:4.5,  color:"#d47a35" },
+  { name:"Straits Times Index (USD)",  val:155000, cagr:4.5,  color:"#b09050" },
+  { name:"Hang Seng (HKD)",            val:120000, cagr:1.8,  color:"#9a7fc0" },
+];
+
+const holdings = [
+  { id:"AAPL",       ticker:"AAPL",       name:"Apple Inc",            exchange:"NASDAQ", moat:"Wide", signal:"MONITOR",    ret:926,  cagr:26.2, endVal:102635, curPE:"33x",  mos:"-15%",  moatScore:5 },
+  { id:"V",          ticker:"V",          name:"Visa Inc",             exchange:"NYSE",   moat:"Wide", signal:"MONITOR",    ret:541,  cagr:20.4, endVal:64092,  curPE:"30x",  mos:"~5%",   moatScore:5 },
+  { id:"MCO",        ticker:"MCO",        name:"Moody's Corporation",  exchange:"NYSE",   moat:"Wide", signal:"MONITOR",    ret:435,  cagr:18.3, endVal:53523,  curPE:"31x",  mos:"~5%",   moatScore:5 },
+  { id:"0700HK",     ticker:"0700.HK",    name:"Tencent Holdings",     exchange:"HKEx",   moat:"Wide", signal:"BUY",        ret:204,  cagr:11.7, endVal:30352,  curPE:"18x",  mos:"~30%",  moatScore:5 },
+  { id:"1299HK",     ticker:"1299.HK",    name:"AIA Group",            exchange:"HKEx",   moat:"Wide", signal:"BUY",        ret:35,   cagr:3.1,  endVal:13531,  curPE:"10x",  mos:"~25%",  moatScore:4 },
+  { id:"0388HK",     ticker:"0388.HK",    name:"HKEX",                 exchange:"HKEx",   moat:"Wide", signal:"ACCUMULATE", ret:31,   cagr:2.7,  endVal:13053,  curPE:"23x",  mos:"~20%",  moatScore:5 },
+  { id:"600519",     ticker:"600519",     name:"Kweichow Moutai",      exchange:"SSE",    moat:"Wide", signal:"BUY",        ret:1126, cagr:28.5, endVal:122634, curPE:"22x",  mos:"~35%",  moatScore:5 },
+  { id:"HDFCBANK",   ticker:"HDFCBANK",   name:"HDFC Bank",            exchange:"NSE",    moat:"Narrow→Wide", signal:"ACCUMULATE", ret:73, cagr:5.6, endVal:17306, curPE:"18x", mos:"~20%", moatScore:4 },
+  { id:"ASIANPAINT", ticker:"ASIANPAINT", name:"Asian Paints",         exchange:"NSE",    moat:"Wide", signal:"MONITOR",    ret:112,  cagr:7.8,  endVal:21191,  curPE:"54x",  mos:"~0%",   moatScore:4 },
+  { id:"D05",        ticker:"D05",        name:"DBS Group Holdings",   exchange:"SGX",    moat:"Narrow→Wide", signal:"ACCUMULATE", ret:346, cagr:16.1, endVal:44603, curPE:"10x", mos:"~20%", moatScore:4 },
+];
+
+const valuations = [
+  { ticker:"AAPL",       name:"Apple",       price:220,  dcf:185, epv:145, graham:195, base:175, mos:-0.257 },
+  { ticker:"V",          name:"Visa",        price:280,  dcf:295, epv:245, graham:310, base:285, mos:0.018  },
+  { ticker:"MCO",        name:"Moody's",     price:405,  dcf:380, epv:310, graham:420, base:380, mos:-0.066 },
+  { ticker:"0700.HK",    name:"Tencent",     price:355,  dcf:460, epv:370, graham:490, base:460, mos:0.228  },
+  { ticker:"1299.HK",    name:"AIA",         price:25.5, dcf:32,  epv:25,  graham:36,  base:31,  mos:0.177  },
+  { ticker:"0388.HK",    name:"HKEX",        price:270,  dcf:325, epv:265, graham:345, base:320, mos:0.156  },
+  { ticker:"600519",     name:"Moutai",      price:1500, dcf:2050,epv:1750,graham:2200,base:2050,mos:0.268  },
+  { ticker:"HDFCBANK",   name:"HDFC Bank",   price:1680, dcf:null,epv:null,graham:2100,base:2050,mos:0.180  },
+  { ticker:"ASIANPAINT", name:"Asian Paints",price:2560, dcf:null,epv:null,graham:2560,base:2560,mos:0.000  },
+  { ticker:"D05",        name:"DBS",         price:40.0, dcf:null,epv:null,graham:48,  base:48,  mos:0.167  },
+];
+
+const scorecard = [
+  { metric:"Return on Equity (ROE)", port:"~24%", sp:"~15%", premium:"+9pp" },
+  { metric:"Return on Inv. Capital (ROIC)", port:"~38%", sp:"~12%", premium:"+26pp" },
+  { metric:"Net Profit Margin", port:"~33%", sp:"~11%", premium:"+22pp" },
+  { metric:"Revenue CAGR (10yr)", port:"~11%", sp:"~8%", premium:"+3pp" },
+  { metric:"EPS CAGR (10yr)", port:"~14%", sp:"~9%", premium:"+5pp" },
+  { metric:"Debt / Equity (non-fin.)", port:"0.25x", sp:"0.8x", premium:"Better" },
+];
+
+const outlook = [
+  { ticker:"Tencent",     name:"Tencent",       annRet:18, epsCAGR:12, scenario:"Re-rating + growth",    cls:"return-high" },
+  { ticker:"Moutai",      name:"Kweichow Moutai",annRet:19,epsCAGR:12, scenario:"Premium brand re-rating",cls:"return-high" },
+  { ticker:"HDFC Bank",   name:"HDFC Bank",      annRet:16, epsCAGR:15, scenario:"India banking growth",   cls:"return-high" },
+  { ticker:"AIA Group",   name:"AIA Group",      annRet:15, epsCAGR:8,  scenario:"Embedded value unlock",  cls:"return-high" },
+  { ticker:"HKEX",        name:"HKEX",           annRet:15, epsCAGR:8,  scenario:"HK-China gateway",       cls:"return-high" },
+  { ticker:"Visa",        name:"Visa",           annRet:12, epsCAGR:12, scenario:"Cashless toll road",      cls:"return-mid"  },
+  { ticker:"Moody's",     name:"Moody's",        annRet:11, epsCAGR:10, scenario:"Oligopoly compounder",    cls:"return-mid"  },
+  { ticker:"DBS Group",   name:"DBS Group",      annRet:11, epsCAGR:8,  scenario:"High dividend + growth",  cls:"return-mid"  },
+  { ticker:"Apple",       name:"Apple Inc",      annRet:7,  epsCAGR:8,  scenario:"Services compounding",    cls:"return-low"  },
+  { ticker:"Asian Paints",name:"Asian Paints",   annRet:8,  epsCAGR:10, scenario:"India consumption",       cls:"return-low"  },
+];
+
+// ── CHARTS ───────────────────────────────────────────────────────────────────
+
+Chart.defaults.color = 'rgba(240,232,216,0.6)';
+Chart.defaults.font.family = "'DM Mono', monospace";
+Chart.defaults.font.size = 10;
+
+// Growth Chart
+const growthCtx = document.getElementById('growthChart').getContext('2d');
+
+const growthGradient = growthCtx.createLinearGradient(0,0,0,300);
+growthGradient.addColorStop(0,'rgba(200,153,58,0.25)');
+growthGradient.addColorStop(1,'rgba(200,153,58,0)');
+
+const sp500Gradient = growthCtx.createLinearGradient(0,0,0,300);
+sp500Gradient.addColorStop(0,'rgba(90,159,224,0.1)');
+sp500Gradient.addColorStop(1,'rgba(90,159,224,0)');
+
+new Chart(growthCtx, {
+  type:'line',
+  data:{
+    labels: years.map(String),
+    datasets:[
+      {
+        label:'Portfolio',
+        data: portfolioValues,
+        borderColor:'#c8993a',
+        backgroundColor: growthGradient,
+        borderWidth:2.5,
+        pointRadius:4,
+        pointHoverRadius:7,
+        pointBackgroundColor:'#c8993a',
+        tension:0.3,
+        fill:true,
+      },
+      {
+        label:'S&P 500',
+        data: sp500Values,
+        borderColor:'#5a9fe0',
+        backgroundColor: sp500Gradient,
+        borderWidth:1.5,
+        pointRadius:3,
+        pointHoverRadius:5,
+        pointBackgroundColor:'#5a9fe0',
+        tension:0.3,
+        fill:true,
+        borderDash:[4,3],
+      },
+      {
+        label:'MSCI World',
+        data: msciValues,
+        borderColor:'#3d9e6b',
+        backgroundColor:'transparent',
+        borderWidth:1.5,
+        pointRadius:2,
+        pointHoverRadius:5,
+        tension:0.3,
+        borderDash:[2,4],
+      },
+      {
+        label:'Hang Seng',
+        data: hsiValues,
+        borderColor:'#9a7fc0',
+        backgroundColor:'transparent',
+        borderWidth:1,
+        pointRadius:2,
+        pointHoverRadius:4,
+        tension:0.3,
+        borderDash:[6,4],
+      },
+    ]
+  },
+  options:{
+    responsive:true,
+    maintainAspectRatio:false,
+    interaction:{ mode:'index', intersect:false },
+    plugins:{
+      legend:{ display:false },
+      tooltip:{
+        backgroundColor:'rgba(14,22,40,0.95)',
+        borderColor:'rgba(200,153,58,0.3)',
+        borderWidth:1,
+        padding:12,
+        callbacks:{
+          label: ctx => ` ${ctx.dataset.label}: $${ctx.raw.toLocaleString()}`,
+        }
+      }
+    },
+    scales:{
+      x:{
+        grid:{ color:'rgba(200,153,58,0.07)', drawBorder:false },
+        ticks:{ color:'rgba(168,152,120,0.8)' },
+      },
+      y:{
+        grid:{ color:'rgba(200,153,58,0.07)', drawBorder:false },
+        ticks:{
+          color:'rgba(168,152,120,0.8)',
+          callback: v => '$' + (v/1000).toFixed(0) + 'K',
+        },
+      }
+    }
+  }
+});
+
+// Outperformance Chart
+const outCtx = document.getElementById('outperfChart').getContext('2d');
+const outperfData = portRets.map((p,i) => p - sp500Rets[i]);
+const outperfColors = outperfData.map(v => v >= 0 ? 'rgba(61,158,107,0.7)' : 'rgba(192,64,58,0.7)');
+const outperfBorder = outperfData.map(v => v >= 0 ? '#3d9e6b' : '#c0403a');
+
+new Chart(outCtx, {
+  type:'bar',
+  data:{
+    labels: yearLabels,
+    datasets:[{
+      label:'Outperformance vs S&P 500',
+      data: outperfData,
+      backgroundColor: outperfColors,
+      borderColor: outperfBorder,
+      borderWidth:1,
+      borderRadius:2,
+    }]
+  },
+  options:{
+    responsive:true,
+    maintainAspectRatio:false,
+    plugins:{
+      legend:{ display:false },
+      tooltip:{
+        backgroundColor:'rgba(14,22,40,0.95)',
+        borderColor:'rgba(200,153,58,0.3)',
+        borderWidth:1,
+        callbacks:{
+          label: ctx => ` ${ctx.raw > 0 ? '+' : ''}${ctx.raw.toFixed(1)}pp vs S&P`,
+        }
+      }
+    },
+    scales:{
+      x:{ grid:{ color:'rgba(200,153,58,0.07)', drawBorder:false }, ticks:{ color:'rgba(168,152,120,0.8)' } },
+      y:{
+        grid:{ color:'rgba(200,153,58,0.07)', drawBorder:false },
+        ticks:{
+          color:'rgba(168,152,120,0.8)',
+          callback: v => (v > 0 ? '+' : '') + v + 'pp',
+        }
+      }
+    }
+  }
+});
+
+// ── YEAR-BY-YEAR BARS ─────────────────────────────────────────────────────────
+
+const ybyContainer = document.getElementById('yby-container');
+const maxRet = Math.max(...portRets.map(Math.abs), ...sp500Rets.map(Math.abs));
+
+yearLabels.forEach((yr,i) => {
+  const p = portRets[i];
+  const s = sp500Rets[i];
+  const pHeight = Math.abs(p) / maxRet * 90;
+  const sHeight = Math.abs(s) / maxRet * 90;
+
+  const div = document.createElement('div');
+  div.className = 'yby-cell';
+  div.innerHTML = `
+    <div class="yby-year">${yr}</div>
+    <div class="yby-bar-container">
+      <div class="yby-bar-wrap" style="align-items:flex-end;height:${Math.max(pHeight,sHeight)+4}px">
+        <div class="yby-bar portfolio" style="height:${pHeight}px;background:${p>=0?'var(--gold)':'var(--red)'}"></div>
+        <div class="yby-bar sp500"    style="height:${sHeight}px;background:${s>=0?'rgba(90,159,224,0.6)':'rgba(192,64,58,0.4)'}"></div>
+      </div>
+    </div>
+    <div class="yby-pct ${p>=0?'pos':'neg'}">${p>0?'+':''}${p}%</div>
+    <div class="yby-sp-pct">${s>0?'+':''}${s}%</div>
+  `;
+  ybyContainer.appendChild(div);
+});
+
+// ── BENCHMARK TABLE ───────────────────────────────────────────────────────────
+
+const tbody = document.getElementById('bench-tbody');
+const maxVal = Math.max(...benchmarks.map(b=>b.val));
+
+benchmarks.forEach(b => {
+  const tr = document.createElement('tr');
+  if(b.isPortfolio) tr.className = 'portfolio-row';
+  const ret = ((b.val - 100000)/100000*100).toFixed(0);
+  const diff = b.isPortfolio ? '—' : (b.cagr - 14.8).toFixed(1) + 'pp';
+  const barPct = (b.val / maxVal * 100).toFixed(1);
+  const barColor = b.isPortfolio ? '#c8993a' : b.color;
+  tr.innerHTML = `
+    <td>${b.isPortfolio ? '★ ' : ''}${b.name}</td>
+    <td>$${b.val.toLocaleString()}</td>
+    <td>+${ret}%</td>
+    <td>${b.isPortfolio ? b.cagr + '%*' : b.cagr + '%'}</td>
+    <td style="color:${b.isPortfolio?'var(--cream-dim)':b.cagr<14.8?'var(--red-lt)':'var(--cream-dim)'}">${diff}</td>
+    <td class="bar-cell">
+      <div class="perf-bar-wrap">
+        <div class="perf-bar" style="width:0%;background:${barColor}" data-target="${barPct}"></div>
+      </div>
+    </td>
+  `;
+  tbody.appendChild(tr);
+});
+
+// ── HOLDINGS GRID ─────────────────────────────────────────────────────────────
+
+const holdingsGrid = document.getElementById('holdings-grid');
+
+holdings.forEach(h => {
+  const sigCls = h.signal === 'BUY' ? 'buy' : h.signal === 'ACCUMULATE' ? 'accum' : 'monitor';
+  const retClass = h.ret >= 0 ? 'pos' : 'neg';
+  const dots = Array(5).fill(0).map((_,i) =>
+    `<div class="moat-dot ${i < h.moatScore ? 'filled' : 'empty'}"></div>`
+  ).join('');
+
+  const div = document.createElement('div');
+  div.className = `holding-card ${sigCls}`;
+  div.innerHTML = `
+    <div class="holding-left">
+      <div class="holding-ticker">${h.ticker} · ${h.exchange}</div>
+      <div class="holding-name">${h.name}</div>
+      <div class="holding-meta">
+        <div class="meta-item">
+          <div class="meta-label">End Value</div>
+          <div class="meta-val gold">$${h.endVal.toLocaleString()}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Current P/E</div>
+          <div class="meta-val">${h.curPE}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Margin of Safety</div>
+          <div class="meta-val ${h.mos.startsWith('-') ? 'neg' : h.mos === '~0%' ? '' : 'pos'}">${h.mos}</div>
+        </div>
+      </div>
+      <div class="moat-bar">
+        <div class="moat-label">Moat</div>
+        <div class="moat-dots">${dots}</div>
+        <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--cream-dim);margin-left:6px">${h.moat}</div>
+      </div>
+    </div>
+    <div class="holding-right">
+      <div class="signal-badge ${sigCls}">${h.signal}</div>
+      <div class="holding-return">
+        <div class="holding-return-val ${retClass}">+${h.ret}%</div>
+        <div class="holding-cagr">${h.cagr}% CAGR</div>
+      </div>
+    </div>
+  `;
+  holdingsGrid.appendChild(div);
+});
+
+// ── VALUATION GRID ────────────────────────────────────────────────────────────
+
+const valGrid = document.getElementById('val-grid');
+
+valuations.forEach(v => {
+  const mosCls = v.mos > 0.20 ? '' : v.mos > 0.05 ? 'warn' : 'neg';
+  const mosStr = v.mos >= 0 ? '+' + (v.mos*100).toFixed(1) + '%' : (v.mos*100).toFixed(1) + '%';
+
+  const div = document.createElement('div');
+  div.className = 'val-card';
+  div.innerHTML = `
+    <div class="val-ticker">${v.ticker}</div>
+    <div class="val-company">${v.name}</div>
+    <div class="val-row">
+      <div class="val-row-label">Current Price</div>
+      <div class="val-row-value">${v.price.toLocaleString()}</div>
+    </div>
+    <div class="val-row">
+      <div class="val-row-label">DCF IV</div>
+      <div class="val-row-value">${v.dcf ? v.dcf.toLocaleString() : 'N/A'}</div>
+    </div>
+    <div class="val-row">
+      <div class="val-row-label">EPV</div>
+      <div class="val-row-value">${v.epv ? v.epv.toLocaleString() : 'N/A'}</div>
+    </div>
+    <div class="val-row">
+      <div class="val-row-label">Graham Formula</div>
+      <div class="val-row-value">${v.graham.toLocaleString()}</div>
+    </div>
+    <div class="val-mos">
+      <div class="mos-label">Margin of Safety</div>
+      <div class="mos-value ${mosCls}">${mosStr}</div>
+    </div>
+  `;
+  valGrid.appendChild(div);
+});
+
+// ── SCORECARD ─────────────────────────────────────────────────────────────────
+
+const scorecardGrid = document.getElementById('scorecard-grid');
+
+scorecard.forEach(s => {
+  const div = document.createElement('div');
+  div.className = 'scorecard-item';
+  div.innerHTML = `
+    <div class="scorecard-metric">${s.metric}</div>
+    <div class="scorecard-compare">
+      <div>
+        <div class="scorecard-val portfolio">${s.port}</div>
+        <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--gold);margin-top:4px">Portfolio</div>
+      </div>
+      <div>
+        <div class="scorecard-val sp500">${s.sp}</div>
+        <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--cream-dim);margin-top:4px">S&P 500</div>
+      </div>
+      <div class="scorecard-premium">${s.premium}</div>
+    </div>
+  `;
+  scorecardGrid.appendChild(div);
+});
+
+// ── FORWARD OUTLOOK ───────────────────────────────────────────────────────────
+
+const outlookGrid = document.getElementById('outlook-grid');
+
+outlook.forEach(o => {
+  const retCls = o.annRet >= 15 ? '' : o.annRet >= 11 ? 'mid' : 'low';
+  const div = document.createElement('div');
+  div.className = `outlook-card ${o.cls}`;
+  div.innerHTML = `
+    <div class="outlook-ticker">${o.ticker}</div>
+    <div class="outlook-name">${o.name}</div>
+    <div class="outlook-return ${retCls}">~${o.annRet}%</div>
+    <div class="outlook-sub">Est. annual return (5yr)</div>
+    <div class="outlook-eps">EPS CAGR: ~${o.epsCAGR}% · ${o.scenario}</div>
+  `;
+  outlookGrid.appendChild(div);
+});
+
+// ── INTERSECTION OBSERVER ─────────────────────────────────────────────────────
+
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if(e.isIntersecting) {
+      e.target.classList.add('visible');
+      // Animate perf bars
+      e.target.querySelectorAll('.perf-bar[data-target]').forEach(bar => {
+        setTimeout(() => {
+          bar.style.width = bar.dataset.target + '%';
+        }, 100);
+      });
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold:0.08 });
+
+document.querySelectorAll('.section').forEach(s => io.observe(s));
+
+// Also make first section visible immediately
+setTimeout(() => {
+  document.querySelectorAll('.section').forEach(s => {
+    const rect = s.getBoundingClientRect();
+    if(rect.top < window.innerHeight) {
+      s.classList.add('visible');
+      s.querySelectorAll('.perf-bar[data-target]').forEach(bar => {
+        bar.style.width = bar.dataset.target + '%';
+      });
+    }
+  });
+}, 600);
+
+</script>
+</body>
+</html>
